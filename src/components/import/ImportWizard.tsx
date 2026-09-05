@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Category, ColumnMapping, ProcessedTransaction } from "../../types";
-import { categoryOptionLabel } from "../categories/CategoryIcon";
+import { categoryOptionLabel } from "../categories/categoryLabel";
 import { usePagination } from "../../hooks/usePagination";
 import { useConfirmDelete } from "../../hooks/useConfirmDelete";
 import { PaginationControls } from "../common/PaginationControls";

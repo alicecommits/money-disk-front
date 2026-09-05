@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { categoryOptionLabel } from "../categories/CategoryIcon";
+import { categoryOptionLabel } from "../categories/categoryLabel";
 import type { Category } from "../../types";
 
 export interface RuleFormInitialValues {

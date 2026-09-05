@@ -3,7 +3,8 @@ import {
 } from "recharts";
 import type { CategoryTotal } from "../../types";
 import { CHART_COLORS, formatEuro } from "../../lib/aggregation";
-import { CategoryLabel, categoryOptionLabel } from "../categories/CategoryIcon";
+import { CategoryLabel } from "../categories/CategoryIcon";
+import { categoryOptionLabel } from "../categories/categoryLabel";
 
 interface Props {
   data: CategoryTotal[]; // sorted ascending (smallest first → largest at bottom)

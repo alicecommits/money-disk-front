@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Transaction, Category } from "../../types";
-import { CategoryLabel, categoryOptionLabel } from "../categories/CategoryIcon";
+import { CategoryLabel } from "../categories/CategoryIcon";
+import { categoryOptionLabel } from "../categories/categoryLabel";
 
 interface Props {
   transactions: Transaction[];

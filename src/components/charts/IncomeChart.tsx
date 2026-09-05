@@ -3,7 +3,8 @@ import {
 } from "recharts";
 import type { AggregatedData, Scale } from "../../types";
 import { formatPeriodLabel, formatEuro, pivotForRecharts } from "../../lib/aggregation";
-import { CategoryLabel, categoryOptionLabel } from "../categories/CategoryIcon";
+import { CategoryLabel } from "../categories/CategoryIcon";
+import { categoryOptionLabel } from "../categories/categoryLabel";
 
 interface Props {
   data: AggregatedData[];
