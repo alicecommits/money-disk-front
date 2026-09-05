@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 export const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 
@@ -12,10 +12,15 @@ export function usePagination<T>(items: T[], options?: UsePaginationOptions) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(options?.initialPageSize ?? 50);
 
-  useEffect(() => {
+  // WHY: adjusting state on a prop change belongs in render, not an effect —
+  // comparing against a tracked previous value here lets React re-render
+  // before commit instead of committing once, then firing an effect that
+  // schedules a second cascading render.
+  const [prevResetKey, setPrevResetKey] = useState(options?.resetKey);
+  if (options?.resetKey !== prevResetKey) {
+    setPrevResetKey(options?.resetKey);
     setPage(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options?.resetKey]);
+  }
 
   const totalItems = items.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
