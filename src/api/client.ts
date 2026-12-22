@@ -71,6 +71,11 @@ export const createRule = (payload: {
   is_regex: boolean;
   subcategory_id: number;
   priority?: number;
+  // WHY: required, not defaulted here — both call sites (Rules admin page,
+  // ImportWizard's inline rule creation) must say explicitly which path they
+  // are, so provenance stays auditable at the call site rather than relying
+  // on a backend default silently papering over a forgotten value.
+  source: "import" | "admin";
 }): Promise<Rule> =>
   request("/rules", { method: "POST", body: JSON.stringify(payload) });
 

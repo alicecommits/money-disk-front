@@ -38,6 +38,12 @@ export interface Rule {
   subcategory_id: number;
   category: string;
   subcategory: string;
+  // WHY: separate axis from Transaction.assignment_method — this records how
+  // the RULE itself was born (inline during import vs the Rules admin page),
+  // not who decided any one transaction's category. Backend-stamped, immutable
+  // after creation (Task 5.7).
+  source: "import" | "admin";
+  created_at: string;
 }
 
 export interface ExchangeRate {
