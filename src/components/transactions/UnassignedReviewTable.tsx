@@ -10,7 +10,7 @@ interface Props {
   maxRows?: number;
 }
 
-export function TransactionsTable({ transactions, categories, onAssign, maxRows = 50 }: Props) {
+export function UnassignedReviewTable({ transactions, categories, onAssign, maxRows = 50 }: Props) {
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const visible = transactions.slice(0, maxRows);
 

@@ -1,0 +1,94 @@
+import type { Transaction } from "../../types";
+import { CategoryLabel } from "../categories/CategoryIcon";
+
+interface Props {
+  transactions: Transaction[];
+}
+
+const COLUMNS = [
+  "Date", "Label", "Category", "Subcategory", "Debit", "Credit",
+  "Original", "Direction", "Method", "Note",
+];
+
+/**
+ * Display-only table for the Transactions admin realm (Task 6a).
+ * WHY a separate component from UnassignedReviewTable.tsx (Admin.tsx's existing
+ * "unassigned review" table): that one is a narrower expand-to-edit quick
+ * triage widget (7 columns, no pagination, no filters). This page needs the
+ * full persisted-row column set plus pagination/filters, and stays
+ * read-only until 6b (delete) / 6c (category edit) / 6d (note edit) land —
+ * extending the Admin table in place would have mixed two different jobs
+ * into one component.
+ */
+export function TransactionsAdminTable({ transactions }: Props) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-secondary">
+      <table className="min-w-full text-sm">
+        <thead>
+          <tr className="border-b border-border-subtle bg-bg-tertiary">
+            {COLUMNS.map((h) => (
+              <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-secondary whitespace-nowrap">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {transactions.map((tx) => (
+            <tr key={tx.id} className="border-b border-border-subtle transition-colors hover:bg-bg-hover">
+              {/*
+                WHY plain text, not a disabled input: the date is never meant
+                to be edited (it's sourced from the original bank statement),
+                and a greyed-out disabled-looking input invites "why can't I
+                click this" — plain text reads immediately as non-interactive.
+              */}
+              <td className="px-4 py-2 font-mono text-xs text-text-secondary whitespace-nowrap">
+                {tx.date_operation?.slice(0, 10) ?? "—"}
+              </td>
+              <td className="px-4 py-2 text-text-primary max-w-[280px] truncate" title={tx.label}>
+                {tx.label}
+              </td>
+              <td className="px-4 py-2 text-xs">
+                {tx.category ? (
+                  <CategoryLabel icon={tx.category_icon} name={tx.category} className="text-text-primary" />
+                ) : (
+                  <span className="text-text-tertiary italic">unassigned</span>
+                )}
+              </td>
+              <td className="px-4 py-2 text-xs text-text-secondary">{tx.subcategory ?? "—"}</td>
+              <td className="px-4 py-2 text-right font-mono text-xs text-red-400">
+                {tx.debit != null ? `€${tx.debit.toFixed(2)}` : ""}
+              </td>
+              <td className="px-4 py-2 text-right font-mono text-xs text-green-400">
+                {tx.credit != null ? `€${tx.credit.toFixed(2)}` : ""}
+              </td>
+              <td className="px-4 py-2 text-right font-mono text-xs text-text-secondary whitespace-nowrap">
+                {tx.original_amount != null ? `${tx.original_amount.toFixed(2)} ${tx.original_currency}` : "—"}
+              </td>
+              <td className="px-4 py-2 text-xs text-text-tertiary">{tx.direction ?? "—"}</td>
+              <td className="px-4 py-2">
+                {tx.assignment_method ? (
+                  <span className={"rounded-full px-2 py-0.5 text-xs font-medium " + (tx.assignment_method === "rule" ? "bg-accent-primary/10 text-accent-primary" : "bg-green-900/30 text-green-400")}>
+                    {tx.assignment_method}
+                  </span>
+                ) : (
+                  <span className="rounded-full px-2 py-0.5 text-xs bg-yellow-900/30 text-yellow-400">unassigned</span>
+                )}
+              </td>
+              <td className="px-4 py-2 text-xs text-text-tertiary max-w-[200px] truncate" title={tx.extra_context ?? undefined}>
+                {tx.extra_context ?? ""}
+              </td>
+            </tr>
+          ))}
+          {!transactions.length && (
+            <tr>
+              <td colSpan={COLUMNS.length} className="px-4 py-8 text-center text-text-tertiary">
+                No transactions found
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
