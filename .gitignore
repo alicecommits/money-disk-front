@@ -148,3 +148,6 @@ vite.config.ts.timestamp-*
 # Claude
 .claude/
 CLAUDE.md
+
+# Session-local docs, not yet decided for public repo
+docs/

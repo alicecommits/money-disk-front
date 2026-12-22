@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { validateDateColumn, validateAmountColumn } from "./importValidation";
 
-function rows(column: string, values: (string | null)[]): Record<string, unknown>[] {
+function rows(
+  column: string,
+  values: (string | null)[],
+): Record<string, unknown>[] {
   return values.map((v) => ({ [column]: v }));
 }
 
@@ -26,11 +29,20 @@ describe("validateDateColumn", () => {
     const r = rows("Label", ["CARTE X PARIS", "VIR SEPA", "PRLV EDF"]);
     const result = validateDateColumn(r, "Label");
     expect(result.level).toBe("red");
-    expect(result.rawSamples).toEqual(["CARTE X PARIS", "VIR SEPA", "PRLV EDF"]);
+    expect(result.rawSamples).toEqual([
+      "CARTE X PARIS",
+      "VIR SEPA",
+      "PRLV EDF",
+    ]);
   });
 
   it("only considers the first 3 non-empty values", () => {
-    const r = rows("Date", ["05/01/2026", "06/01/2026", "07/01/2026", "20/01/2026"]);
+    const r = rows("Date", [
+      "05/01/2026",
+      "06/01/2026",
+      "07/01/2026",
+      "20/01/2026",
+    ]);
     const result = validateDateColumn(r, "Date");
     // The 4th value (day 20, unambiguous) is never looked at, so this stays hint-only.
     expect(result.level).toBe("hint");
@@ -48,7 +60,10 @@ describe("validateDateColumn", () => {
 describe("validateAmountColumn (separate)", () => {
   it("is silent when no column is selected", () => {
     const r = rows("Debit", ["23,03"]);
-    expect(validateAmountColumn(r, "", "separate")).toEqual({ level: "silent", message: null });
+    expect(validateAmountColumn(r, "", "separate")).toEqual({
+      level: "silent",
+      message: null,
+    });
   });
 
   it("is silent when the selected column has no non-empty values (expected in a debit-heavy statement)", () => {
@@ -87,19 +102,33 @@ describe("validateAmountColumn (separate)", () => {
 // ── validateAmountColumn — combined mode ─────────────────────────────────────
 
 describe("validateAmountColumn (combined)", () => {
-  it("is red (not silent) when the column has no non-empty values", () => {
+  it("is red (not silent) when the column has only empty values", () => {
     const r = rows("Amount", ["", null]);
     const result = validateAmountColumn(r, "Amount", "combined");
     expect(result.level).toBe("red");
-    expect(result.message).toBe("⚠ No values detected in this column — check your selection");
+    expect(result.message).toBe(
+      "⚠ No values detected in this column — check your selection",
+    );
   });
 
   it("labels a negative value as debit and a positive value as credit", () => {
-    const negative = validateAmountColumn(rows("Amount", ["-23,03"]), "Amount", "combined");
-    expect(negative.message).toBe("✓ Comma decimal detected — '-23,03' → debit €23.03");
+    const negative = validateAmountColumn(
+      rows("Amount", ["-23,03"]),
+      "Amount",
+      "combined",
+    );
+    expect(negative.message).toBe(
+      "✓ Comma decimal detected — '-23,03' → debit €23.03",
+    );
 
-    const positive = validateAmountColumn(rows("Amount", ["42,00"]), "Amount", "combined");
-    expect(positive.message).toBe("✓ Comma decimal detected — '42,00' → credit €42.00");
+    const positive = validateAmountColumn(
+      rows("Amount", ["42,00"]),
+      "Amount",
+      "combined",
+    );
+    expect(positive.message).toBe(
+      "✓ Comma decimal detected — '42,00' → credit €42.00",
+    );
   });
 
   it("does not require sign uniformity across samples for green", () => {

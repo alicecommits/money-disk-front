@@ -15,7 +15,10 @@ jobs:
           node-version: 22
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - run: tsc --noEmit
+      # WHY: bare `tsc` relies on node_modules/.bin being on PATH, which a plain
+      # `run:` step does not get for free — `yarn <script>` resolves local bins
+      # itself. Same script husky's pre-commit hook already uses.
+      - run: yarn typecheck
 
   test:
     name: Unit Tests
