@@ -1,14 +1,25 @@
 import { useMemo, useState } from "react";
-import { useTransactions } from "../hooks/useTransactions";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTransactions, TRANSACTIONS_KEY } from "../hooks/useTransactions";
 import { usePagination } from "../hooks/usePagination";
+import { useConfirmDelete } from "../hooks/useConfirmDelete";
 import { PaginationControls } from "../components/common/PaginationControls";
 import { TransactionsAdminTable } from "../components/transactions/TransactionsAdminTable";
+import { ConfirmDeleteModal } from "../components/ui/ConfirmDeleteModal";
 import { PeriodFilter as PeriodFilterControl } from "../components/controls/Controls";
 import { filterByPeriod } from "../lib/aggregation";
-import { TRANSACTIONS_PERIOD_FILTERS, type TransactionsPeriodFilter } from "../types";
+import { deleteTransaction } from "../api/client";
+import { TRANSACTIONS_PERIOD_FILTERS, type TransactionsPeriodFilter, type Transaction } from "../types";
 
 export function Transactions() {
   const { data: transactions = [], isLoading, error } = useTransactions();
+  const queryClient = useQueryClient();
+  const confirmDelete = useConfirmDelete<Transaction>();
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteTransaction,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY }),
+  });
 
   const [periodFilter, setPeriodFilter] = useState<TransactionsPeriodFilter>("Last 12 Months");
   const [unassignedOnly, setUnassignedOnly] = useState(false);
@@ -49,6 +60,16 @@ export function Transactions() {
     initialPageSize: 50,
     resetKey,
   });
+
+  // WHY a one-off formatter here rather than reusing TransactionsAdminTable's
+  // debit/credit cells: those render both columns side by side (one always
+  // blank); the delete modal's description wants a single "whichever side
+  // this transaction used" figure, which is a different shape of question.
+  function formatDeleteAmount(tx: Transaction): string {
+    if (tx.debit != null) return `€${tx.debit.toFixed(2)} debit`;
+    if (tx.credit != null) return `€${tx.credit.toFixed(2)} credit`;
+    return "no amount";
+  }
 
   const inputCls =
     "rounded-lg border border-border-default bg-bg-tertiary px-3 py-2 text-sm text-text-primary " +
@@ -158,7 +179,10 @@ export function Transactions() {
         </div>
       </div>
 
-      <TransactionsAdminTable transactions={pageItems} />
+      <TransactionsAdminTable
+        transactions={pageItems}
+        onDeleteRequest={(tx) => confirmDelete.requestDelete(tx)}
+      />
 
       {filtered.length > 0 && (
         <PaginationControls
@@ -169,6 +193,20 @@ export function Transactions() {
           onPageSizeChange={setPageSize}
         />
       )}
+
+      <ConfirmDeleteModal
+        isOpen={confirmDelete.isOpen}
+        variant="danger"
+        title="Delete transaction?"
+        description={
+          confirmDelete.target
+            ? `${confirmDelete.target.date_operation?.slice(0, 10) ?? "—"} · ${confirmDelete.target.label} · ${formatDeleteAmount(confirmDelete.target)}`
+            : ""
+        }
+        body="This will permanently remove the transaction from the database. Consider assigning it to the Internal category instead if it is a transfer between your own accounts."
+        onConfirm={() => confirmDelete.confirm((tx) => deleteMutation.mutate(tx.id))}
+        onCancel={confirmDelete.cancel}
+      />
     </div>
   );
 }

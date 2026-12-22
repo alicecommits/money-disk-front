@@ -3,11 +3,13 @@ import { CategoryLabel } from "../categories/CategoryIcon";
 
 interface Props {
   transactions: Transaction[];
+  /** Task 6b — opens the delete confirmation for this row; no API call happens here. */
+  onDeleteRequest: (tx: Transaction) => void;
 }
 
 const COLUMNS = [
   "Date", "Label", "Category", "Subcategory", "Debit", "Credit",
-  "Original", "Direction", "Method", "Note",
+  "Original", "Direction", "Method", "Note", "",
 ];
 
 /**
@@ -20,7 +22,7 @@ const COLUMNS = [
  * extending the Admin table in place would have mixed two different jobs
  * into one component.
  */
-export function TransactionsAdminTable({ transactions }: Props) {
+export function TransactionsAdminTable({ transactions, onDeleteRequest }: Props) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-secondary">
       <table className="min-w-full text-sm">
@@ -77,6 +79,20 @@ export function TransactionsAdminTable({ transactions }: Props) {
               </td>
               <td className="px-4 py-2 text-xs text-text-tertiary max-w-[200px] truncate" title={tx.extra_context ?? undefined}>
                 {tx.extra_context ?? ""}
+              </td>
+              <td className="px-4 py-2 text-right">
+                {/* WHY hover:text-red-400, not the amber used for the import
+                    wizard's bin icon (Task 4bis): that one is a "skip, non-
+                    destructive" action (warning variant); this one is a real
+                    DELETE FROM the database (danger variant) — the hover
+                    color should match the modal variant it opens. */}
+                <button
+                  onClick={() => onDeleteRequest(tx)}
+                  title="Delete transaction"
+                  className="text-text-tertiary hover:text-red-400 transition-colors"
+                >
+                  🗑️
+                </button>
               </td>
             </tr>
           ))}
