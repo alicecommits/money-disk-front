@@ -3,6 +3,7 @@ import {
   startOfWeek,
   startOfMonth,
   startOfYear,
+  endOfMonth,
   eachDayOfInterval,
   eachWeekOfInterval,
   eachMonthOfInterval,
@@ -77,6 +78,7 @@ export function filterByPeriod(
 
   const now = new Date();
   let start: Date;
+  let end: Date = now;
 
   switch (filterType) {
     case "YTD":
@@ -91,13 +93,25 @@ export function filterByPeriod(
     case "Last 3 Months":
       start = subMonths(now, 3);
       break;
+    case "Last Month": {
+      // WHY: a fixed PAST calendar month (1st through last day), not a
+      // rolling window up to today like every other case here — "what
+      // happened in November" only makes sense once November is over.
+      // Only the Transactions table (Task 6a) offers this; the Dashboard's
+      // filters are all rolling windows ending today, so this stays a
+      // one-off case rather than generalizing every filter to take an end.
+      const lastMonth = subMonths(now, 1);
+      start = startOfMonth(lastMonth);
+      end = endOfMonth(lastMonth);
+      break;
+    }
     default:
       return transactions;
   }
 
   return transactions.filter((tx) => {
     const d = new Date(tx.date_operation);
-    return !isBefore(d, start) && !isAfter(d, now);
+    return !isBefore(d, start) && !isAfter(d, end);
   });
 }
 

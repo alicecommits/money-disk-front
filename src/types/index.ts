@@ -7,10 +7,18 @@ export interface Transaction {
   extra_context: string | null;
   original_currency: string;
   original_amount: number | null;
+  // WHY: which side original_amount came from — backend already persists and
+  // returns this (money-disk-back's transactions_view), this type was just
+  // stale. Found while verifying backend readiness for Task 6a.
+  direction: "debit" | "credit" | null;
   category: string | null;
   subcategory: string | null;
   category_id: number | null;
   subcategory_id: number | null;
+  // WHY: resolved server-side via transactions_view's join to categories.icon
+  // — same join that already produces `category`/`subcategory` names, so no
+  // extra request needed to render an icon next to the category column.
+  category_icon: string | null;
   assignment_method: "rule" | "manual" | null;
   matched_rule_id: number | null;
   source_file: string | null;
@@ -128,6 +136,13 @@ export const PERIOD_FILTERS = [
   "Last 3 Months",
 ] as const;
 
+// WHY: a separate list rather than appending to PERIOD_FILTERS — "Last Month"
+// only makes sense for a row-level table (Task 6a), not the chart-driven
+// Dashboard's rolling windows, and PeriodFilter (Controls.tsx) always maps
+// over whichever list it's given, so Dashboard keeps its original 5 options
+// unless a page explicitly opts into this longer one.
+export const TRANSACTIONS_PERIOD_FILTERS = [...PERIOD_FILTERS, "Last Month"] as const;
+
 export const AVERAGE_MODES = [
   "Off",
   "Over 12 Months",
@@ -138,5 +153,6 @@ export const AVERAGE_MODES = [
 export const SCALE_OPTIONS = ["Day", "Week", "Month"] as const;
 
 export type PeriodFilter = (typeof PERIOD_FILTERS)[number];
+export type TransactionsPeriodFilter = (typeof TRANSACTIONS_PERIOD_FILTERS)[number];
 export type AverageMode = (typeof AVERAGE_MODES)[number];
 export type Scale = (typeof SCALE_OPTIONS)[number];

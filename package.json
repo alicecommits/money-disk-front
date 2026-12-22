@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepare": "husky"
+    "prepare": "husky",
+    "seed": "node scripts/dev-seed.mjs seed",
+    "seed:list": "node scripts/dev-seed.mjs list",
+    "seed:clean": "node scripts/dev-seed.mjs clean"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

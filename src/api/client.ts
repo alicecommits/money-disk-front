@@ -21,6 +21,12 @@ async function request<T>(
     const detail = await res.text().catch(() => res.statusText);
     throw new Error(`${res.status} ${detail}`);
   }
+  // WHY: every DELETE in this API responds 204 No Content — an empty body.
+  // Calling res.json() on it throws "Unexpected end of JSON input". Found
+  // while wiring deleteTransaction (Task 6b); fixed here, at the shared
+  // helper, rather than per call site, since deleteRule/deleteExchangeRate
+  // go through this same function and silently carried the same bug.
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
@@ -38,6 +44,9 @@ export const assignTransaction = (
     method: "POST",
     body: JSON.stringify({ subcategory_id, method }),
   });
+
+export const deleteTransaction = (id: number): Promise<void> =>
+  request(`/transactions/${id}`, { method: "DELETE" });
 
 // ── Categories ────────────────────────────────────────────────────────────────
 
