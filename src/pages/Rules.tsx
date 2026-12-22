@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { getRules, createRule, updateRule, deleteRule } from "../api/client";
 import { useCategories } from "../hooks/useCategories";
 import { usePagination } from "../hooks/usePagination";
@@ -18,6 +19,9 @@ export function Rules() {
   const [showAdd, setShowAdd]   = useState(false);
   const [editId, setEditId]     = useState<number | null>(null);
   const [filter, setFilter]     = useState("");
+  // WHY: "Source"/"Created" (Task 5.7) are display-only for now. A "Show only
+  // import-created rules" toggle would be the natural next step if this audit
+  // view proves useful in practice — not built speculatively ahead of that.
 
   const createM = useMutation({
     mutationFn: createRule,
@@ -93,7 +97,9 @@ export function Rules() {
       {showAdd && (
         <RuleForm
           categories={catQ.data ?? []}
-          onSubmit={(data) => createM.mutate(data)}
+          // source: "admin" — every rule created from this page, by definition,
+          // was not born inline during import (Task 5.7).
+          onSubmit={(data) => createM.mutate({ ...data, source: "admin" })}
           onCancel={() => setShowAdd(false)}
           loading={createM.isPending}
           error={createM.error}
@@ -108,7 +114,7 @@ export function Rules() {
           <table className="min-w-full text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-bg-tertiary">
-                {["Priority", "Pattern", "Regex", "Category", "Subcategory", "Actions"].map((h) => (
+                {["Priority", "Pattern", "Regex", "Category", "Subcategory", "Source", "Created", "Actions"].map((h) => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-secondary whitespace-nowrap">
                     {h}
                   </th>
@@ -135,6 +141,17 @@ export function Rules() {
                     </td>
                     <td className="px-4 py-3 text-xs text-text-secondary">{rule.subcategory}</td>
                     <td className="px-4 py-3">
+                      {/* Source pill: muted for "import" — these were born inline during review,
+                          not deliberately authored here, so visually de-emphasised rather than
+                          given the same weight as an admin-authored rule. */}
+                      <span className={"rounded-full px-2 py-0.5 text-xs font-medium " + (rule.source === "admin" ? "bg-accent-primary/10 text-accent-primary" : "border border-border-subtle bg-bg-tertiary text-text-tertiary")}>
+                        {rule.source}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-text-tertiary whitespace-nowrap">
+                      {format(new Date(rule.created_at), "d MMM yyyy")}
+                    </td>
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => setEditId(editId === rule.id ? null : rule.id)}
@@ -153,7 +170,7 @@ export function Rules() {
                   </tr>
                   {editId === rule.id && (
                     <tr key={`${rule.id}-edit`} className="bg-bg-tertiary">
-                      <td colSpan={6} className="px-4 py-4">
+                      <td colSpan={8} className="px-4 py-4">
                         <RuleForm
                           categories={catQ.data ?? []}
                           initialValues={rule}
@@ -169,7 +186,7 @@ export function Rules() {
               ))}
               {!filtered.length && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-text-tertiary">
+                  <td colSpan={8} className="px-4 py-8 text-center text-text-tertiary">
                     No rules found
                   </td>
                 </tr>

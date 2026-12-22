@@ -496,7 +496,8 @@ export function ResultsEditor({
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
       // B2 — create a new rule, apply it to this row only (no bulk reassign, nothing past to reassign).
-      const newRule = await createRuleMutation.mutateAsync(payload);
+      // source: "import" — this rule was born inline during the review table, not the Rules admin page.
+      const newRule = await createRuleMutation.mutateAsync({ ...payload, source: "import" });
       onUpdateRow(index, {
         category: cat.name,
         subcategory: sub.name,
