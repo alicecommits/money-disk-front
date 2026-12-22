@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTransactions, TRANSACTIONS_KEY } from "../hooks/useTransactions";
+import { useTransactions, useAssignTransaction, TRANSACTIONS_KEY } from "../hooks/useTransactions";
+import { useCategories } from "../hooks/useCategories";
 import { usePagination } from "../hooks/usePagination";
 import { useConfirmDelete } from "../hooks/useConfirmDelete";
 import { PaginationControls } from "../components/common/PaginationControls";
@@ -13,8 +14,18 @@ import { TRANSACTIONS_PERIOD_FILTERS, type TransactionsPeriodFilter, type Transa
 
 export function Transactions() {
   const { data: transactions = [], isLoading, error } = useTransactions();
+  const { data: categories = [] } = useCategories();
   const queryClient = useQueryClient();
   const confirmDelete = useConfirmDelete<Transaction>();
+  // WHY reused as-is rather than switching to useMutation: this is the
+  // same hook Admin.tsx's unassigned-review table already uses for the
+  // identical POST /assign + invalidate shape, and its default
+  // method="manual" already satisfies 6c's requirement with no extra code.
+  // It exposes no isPending/isError — flagged as a known gap in
+  // docs/react-query-cache.md back when this hook was first documented;
+  // accepted here too since Admin.tsx's own usage sets that precedent and
+  // 6c's spec doesn't call for loading/error UI on this action.
+  const assignTransaction = useAssignTransaction();
 
   const deleteMutation = useMutation({
     mutationFn: deleteTransaction,
@@ -181,7 +192,9 @@ export function Transactions() {
 
       <TransactionsAdminTable
         transactions={pageItems}
+        categories={categories}
         onDeleteRequest={(tx) => confirmDelete.requestDelete(tx)}
+        onAssign={(txId, subcategoryId) => assignTransaction(txId, subcategoryId)}
       />
 
       {filtered.length > 0 && (

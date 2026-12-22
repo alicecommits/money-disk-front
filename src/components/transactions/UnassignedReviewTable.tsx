@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { Transaction, Category } from "../../types";
-import { CategoryLabel } from "../categories/CategoryIcon";
-import { categoryOptionLabel } from "../categories/categoryLabel";
+import { CategoryAssigner } from "./CategoryAssigner";
 
 interface Props {
   transactions: Transaction[];
@@ -28,7 +27,6 @@ export function UnassignedReviewTable({ transactions, categories, onAssign, maxR
         </thead>
         <tbody>
           {visible.map((tx) => {
-            const cat = categories.find((c) => c.name === tx.category);
             const isExpanded = expandedRow === tx.id;
             return (
               <tr
@@ -48,42 +46,14 @@ export function UnassignedReviewTable({ transactions, categories, onAssign, maxR
                 <td className="px-4 py-2 text-right font-mono text-green-400">
                   {tx.credit != null ? `€${tx.credit.toFixed(2)}` : ""}
                 </td>
-                <td className="px-4 py-2">
-                  {isExpanded ? (
-                    <select
-                      className="rounded border border-border-default bg-bg-tertiary px-2 py-1 text-xs text-text-primary"
-                      value={tx.category ?? ""}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => {
-                        const c = categories.find((c) => c.name === e.target.value);
-                        if (c?.subcategories[0]) onAssign(tx.id, c.subcategories[0].id);
-                      }}
-                    >
-                      <option value="">— unassigned —</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.name}>{categoryOptionLabel(c.icon, c.name)}</option>
-                      ))}
-                    </select>
-                  ) : tx.category ? (
-                    <CategoryLabel icon={cat?.icon} name={tx.category} className="text-text-primary" />
-                  ) : (
-                    <span className="text-text-tertiary italic">unassigned</span>
-                  )}
-                </td>
-                <td className="px-4 py-2">
-                  {isExpanded && cat ? (
-                    <select
-                      className="rounded border border-border-default bg-bg-tertiary px-2 py-1 text-xs text-text-primary"
-                      value={tx.subcategory_id ?? ""}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => onAssign(tx.id, Number(e.target.value))}
-                    >
-                      {cat.subcategories.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                    </select>
-                  ) : (
-                    <span className="text-text-secondary text-xs">{tx.subcategory ?? "—"}</span>
-                  )}
-                </td>
+                <CategoryAssigner
+                  categories={categories}
+                  categoryName={tx.category}
+                  subcategoryName={tx.subcategory}
+                  subcategoryId={tx.subcategory_id}
+                  editable={isExpanded}
+                  onAssign={(subcategoryId) => onAssign(tx.id, subcategoryId)}
+                />
                 <td className="px-4 py-2">
                   {tx.assignment_method ? (
                     <span className={"rounded-full px-2 py-0.5 text-xs font-medium " + (tx.assignment_method === "rule" ? "bg-accent-primary/10 text-accent-primary" : "bg-green-900/30 text-green-400")}>

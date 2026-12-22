@@ -1,10 +1,13 @@
-import type { Transaction } from "../../types";
-import { CategoryLabel } from "../categories/CategoryIcon";
+import type { Category, Transaction } from "../../types";
+import { CategoryAssigner } from "./CategoryAssigner";
 
 interface Props {
   transactions: Transaction[];
+  categories: Category[];
   /** Task 6b — opens the delete confirmation for this row; no API call happens here. */
   onDeleteRequest: (tx: Transaction) => void;
+  /** Task 6c — reassign a row's category/subcategory. The caller owns the actual POST + cache invalidation. */
+  onAssign: (txId: number, subcategoryId: number) => void;
 }
 
 const COLUMNS = [
@@ -13,16 +16,24 @@ const COLUMNS = [
 ];
 
 /**
- * Display-only table for the Transactions admin realm (Task 6a).
+ * Table for the Transactions admin realm (Task 6a), gaining delete (6b)
+ * and category/subcategory editing (6c) inline.
  * WHY a separate component from UnassignedReviewTable.tsx (Admin.tsx's existing
  * "unassigned review" table): that one is a narrower expand-to-edit quick
  * triage widget (7 columns, no pagination, no filters). This page needs the
- * full persisted-row column set plus pagination/filters, and stays
- * read-only until 6b (delete) / 6c (category edit) / 6d (note edit) land —
- * extending the Admin table in place would have mixed two different jobs
- * into one component.
+ * full persisted-row column set plus pagination/filters — extending the
+ * Admin table in place would have mixed two different jobs into one
+ * component. They do share CategoryAssigner (Task 6c) for the one piece of
+ * UX that's genuinely identical between them.
+ *
+ * WHY category/subcategory are always-editable dropdowns here, unlike
+ * UnassignedReviewTable's click-row-to-expand pattern: that table is a
+ * narrow quick-triage widget where only one row is ever being worked on at
+ * a time. This is a wide bulk-review admin table (up to 100 rows/page) —
+ * an extra click per row before editing would cost more than the visual
+ * density of always-visible dropdowns.
  */
-export function TransactionsAdminTable({ transactions, onDeleteRequest }: Props) {
+export function TransactionsAdminTable({ transactions, categories, onDeleteRequest, onAssign }: Props) {
   return (
     <div className="overflow-x-auto rounded-xl border border-border-subtle bg-bg-secondary">
       <table className="min-w-full text-sm">
@@ -50,14 +61,15 @@ export function TransactionsAdminTable({ transactions, onDeleteRequest }: Props)
               <td className="px-4 py-2 text-text-primary max-w-[280px] truncate" title={tx.label}>
                 {tx.label}
               </td>
-              <td className="px-4 py-2 text-xs">
-                {tx.category ? (
-                  <CategoryLabel icon={tx.category_icon} name={tx.category} className="text-text-primary" />
-                ) : (
-                  <span className="text-text-tertiary italic">unassigned</span>
-                )}
-              </td>
-              <td className="px-4 py-2 text-xs text-text-secondary">{tx.subcategory ?? "—"}</td>
+              <CategoryAssigner
+                categories={categories}
+                categoryName={tx.category}
+                subcategoryName={tx.subcategory}
+                subcategoryId={tx.subcategory_id}
+                editable
+                compactCategory
+                onAssign={(subcategoryId) => onAssign(tx.id, subcategoryId)}
+              />
               <td className="px-4 py-2 text-right font-mono text-xs text-red-400">
                 {tx.debit != null ? `€${tx.debit.toFixed(2)}` : ""}
               </td>
