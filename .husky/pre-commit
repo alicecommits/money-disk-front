@@ -1,1 +1,2 @@
-yarn typecheck
+npx lint-staged # fast, staged-only: eslint --fix + tsc-files
+yarn typecheck # full project tsc --noEmit — the real check
