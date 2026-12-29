@@ -41,13 +41,12 @@ interface CategoryLabelProps {
   icon?: string | null | undefined;
   name: string;
   className?: string;
-  title?: string;
 }
 
 /** Icon + category name, spaced for inline use in tables, legends, and badges. */
-export function CategoryLabel({ icon, name, className = "", title }: CategoryLabelProps) {
+export function CategoryLabel({ icon, name, className = "" }: CategoryLabelProps) {
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`} title={title}>
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <CategoryIcon icon={icon} size="sm" />
       <span className="truncate">{name}</span>
     </span>

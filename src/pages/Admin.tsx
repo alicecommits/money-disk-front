@@ -1,7 +1,7 @@
 import { useTransactions, useAssignTransaction } from "../hooks/useTransactions";
 import { useCategories } from "../hooks/useCategories";
 import { useImport } from "../hooks/useImport";
-import { UnassignedReviewTable } from "../components/transactions/UnassignedReviewTable";
+import { TransactionsTable } from "../components/transactions/TransactionsTable";
 import { FileDropzone, PreviewTable, ColumnMapper, ResultsEditor } from "../components/import/ImportWizard";
 import { CategoryIconEditor } from "../components/categories/CategoryIconEditor";
 
@@ -101,7 +101,7 @@ export function Admin() {
             <h2 className="text-lg font-medium text-text-primary">Needs Review</h2>
             <span className="rounded-full bg-yellow-900/30 px-3 py-0.5 text-sm font-medium text-yellow-400">{unassigned.length} unassigned</span>
           </div>
-          <UnassignedReviewTable transactions={unassigned} categories={categories} onAssign={assignTransaction} maxRows={100} />
+          <TransactionsTable transactions={unassigned} categories={categories} onAssign={assignTransaction} maxRows={100} />
         </section>
       )}
 
