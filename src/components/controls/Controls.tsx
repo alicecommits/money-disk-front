@@ -10,12 +10,21 @@ const selectCls =
 
 // ── PeriodFilter ──────────────────────────────────────────────────────────────
 
-interface PeriodFilterProps {
-  value: PeriodFilter;
-  onChange: (v: PeriodFilter) => void;
+interface PeriodFilterProps<T extends string> {
+  value: T;
+  onChange: (v: T) => void;
+  // WHY: generic + overridable rather than hardcoding PERIOD_FILTERS — Task
+  // 6a's Transactions table needs a "Last Month" option that doesn't belong
+  // on the Dashboard's rolling-window filters. Defaulting the type param to
+  // PeriodFilter means every existing call site (Dashboard) keeps working
+  // unchanged, with full type safety, without passing `options` at all.
+  options?: readonly T[];
 }
 
-export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
+export function PeriodFilter<T extends string = PeriodFilter>({
+  value, onChange, options,
+}: PeriodFilterProps<T>) {
+  const opts = options ?? (PERIOD_FILTERS as unknown as readonly T[]);
   return (
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium uppercase tracking-wider text-text-tertiary">
@@ -24,9 +33,9 @@ export function PeriodFilter({ value, onChange }: PeriodFilterProps) {
       <select
         className={selectCls}
         value={value}
-        onChange={(e) => onChange(e.target.value as PeriodFilter)}
+        onChange={(e) => onChange(e.target.value as T)}
       >
-        {PERIOD_FILTERS.map((f) => (
+        {opts.map((f) => (
           <option key={f} value={f}>
             {f}
           </option>

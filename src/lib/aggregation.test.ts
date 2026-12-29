@@ -26,10 +26,12 @@ function tx(overrides: Partial<Transaction> & { date_operation: string }): Trans
     extra_context: null,
     original_currency: "EUR",
     original_amount: null,
+    direction: null,
     category: null,
     subcategory: null,
     category_id: null,
     subcategory_id: null,
+    category_icon: null,
     assignment_method: null,
     matched_rule_id: null,
     source_file: null,
@@ -110,6 +112,21 @@ describe("filterByPeriod", () => {
     expect(filterByPeriod(txs, "Last 3 Months").map((t) => t.date_operation)).toEqual([
       "2025-04-15",
       "2025-07-15",
+    ]);
+  });
+
+  it("Last Month includes only the prior full calendar month, not a rolling window", () => {
+    const lastMonthTxs = [
+      tx({ date_operation: "2025-05-31" }), // day before last month starts
+      tx({ date_operation: "2025-06-01" }), // first day of last month
+      tx({ date_operation: "2025-06-15" }), // mid last month
+      tx({ date_operation: "2025-06-30" }), // last day of last month
+      tx({ date_operation: "2025-07-01" }), // first day of current month — excluded
+    ];
+    expect(filterByPeriod(lastMonthTxs, "Last Month").map((t) => t.date_operation)).toEqual([
+      "2025-06-01",
+      "2025-06-15",
+      "2025-06-30",
     ]);
   });
 

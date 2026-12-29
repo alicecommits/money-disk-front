@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Dashboard } from "./pages/Dashboard";
 import { Admin } from "./pages/Admin";
+import { Transactions } from "./pages/Transactions";
 import { Rules } from "./pages/Rules";
 
 const queryClient = new QueryClient({
@@ -22,6 +23,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="admin" element={<Admin />} />
+            <Route path="transactions" element={<Transactions />} />
             <Route path="rules" element={<Rules />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

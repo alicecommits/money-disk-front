@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from "react-router-dom";
 
 const navLinks = [
-  { to: "/",       icon: "📊", label: "Dashboard" },
-  { to: "/admin",  icon: "⚙️",  label: "Admin" },
-  { to: "/rules",  icon: "📝", label: "Rules" },
+  { to: "/",             icon: "📊", label: "Dashboard" },
+  { to: "/admin",        icon: "⚙️",  label: "Admin" },
+  { to: "/transactions", icon: "🧾", label: "Transactions" },
+  { to: "/rules",        icon: "📝", label: "Rules" },
 ];
 
 export function Layout() {
